@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenCode Agent Animation</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="page-header">
+    <div>
+      <h1>OpenCode Agent Animation</h1>
+      <p class="subtitle">Live animation of agents and subagents</p>
+    </div>
+    <div id="connection-status" class="connection-status" role="status">Connecting...</div>
+  </header>
+
+  <main class="rooms">
+    <section class="room room-management" aria-labelledby="management-title">
+      <h2 id="management-title">Management Room</h2>
+      <p class="room-description">Main agent at work</p>
+      <div id="room-management" class="agent-grid" data-room="management"></div>
+    </section>
+
+    <section class="room room-work" aria-labelledby="work-title">
+      <h2 id="work-title">Work Room</h2>
+      <p class="room-description">Agents currently working</p>
+      <div id="room-work" class="agent-grid" data-room="work"></div>
+    </section>
+
+    <section class="room room-rest" aria-labelledby="rest-title">
+      <h2 id="rest-title">Rest Room</h2>
+      <p class="room-description">Idle agents and subagents</p>
+      <div id="room-rest" class="agent-grid" data-room="rest"></div>
+    </section>
+  </main>
+
+  <script src="/app.js"></script>
+</body>
+</html>
