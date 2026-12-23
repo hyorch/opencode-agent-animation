@@ -5,7 +5,16 @@ const cards = new Map();
 async function fetchState() {
   const response = await fetch("/api/state", { cache: "no-store" });
   if (!response.ok) {
-    throw new Error(`State request failed with status ${response.status}`);
+    let message = `State request failed with status ${response.status}`;
+    try {
+      const body = await response.json();
+      if (body.error) {
+        message = body.error;
+      }
+    } catch (_error) {
+      // Keep the status-based message when the response is not JSON.
+    }
+    throw new Error(message);
   }
   return response.json();
 }
@@ -29,12 +38,12 @@ function createCard(agent) {
 
   card.append(avatar, name, status);
 
-  if (agent.is_main) {
-    const badge = document.createElement("span");
-    badge.className = "agent-main-badge";
-    badge.textContent = "Main";
-    card.append(badge);
-  }
+  const badge = document.createElement("span");
+  badge.className = agent.is_main
+    ? "agent-main-badge"
+    : "agent-subagent-badge";
+  badge.textContent = agent.is_main ? "Main" : "Subagent";
+  card.append(badge);
 
   return card;
 }
@@ -91,7 +100,7 @@ async function refresh() {
     setConnectionStatus("Connected", "connected");
   } catch (error) {
     console.error(error);
-    setConnectionStatus("Connection error", "error");
+    setConnectionStatus(error.message || "Connection error", "error");
   }
 }
 

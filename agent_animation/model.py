@@ -33,10 +33,9 @@ class Agent:
 
 def room_names_for(agent: Agent) -> tuple[str, ...]:
     if agent.is_main:
-        rooms = [MANAGEMENT_ROOM]
-        if agent.status is AgentStatus.IDLE:
-            rooms.append(REST_ROOM)
-        return tuple(rooms)
+        if agent.status is AgentStatus.WORKING:
+            return (MANAGEMENT_ROOM,)
+        return (REST_ROOM,)
     if agent.status is AgentStatus.WORKING:
         return (WORK_ROOM,)
     return (REST_ROOM,)

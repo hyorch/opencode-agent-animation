@@ -7,6 +7,7 @@ from unittest.mock import MagicMock, patch
 from urllib.error import HTTPError
 from urllib.request import urlopen
 
+from agent_animation.client import OpenCodeClientError
 from agent_animation.model import Agent, AgentStatus
 from agent_animation.server import (
     STATIC_DIR,
@@ -73,7 +74,7 @@ class ServerEndpointTests(unittest.TestCase):
                         "name": "Manager",
                         "status": "idle",
                         "is_main": True,
-                        "rooms": ["management", "rest"],
+                        "rooms": ["rest"],
                     },
                     {
                         "id": "builder",
@@ -106,6 +107,41 @@ class ServerEndpointTests(unittest.TestCase):
             urlopen(f"{self.base_url}/does-not-exist")
         self.assertEqual(context.exception.code, 404)
         self.assertEqual(context.exception.read(), b"Not Found")
+
+
+class UnavailableProviderTests(unittest.TestCase):
+    def setUp(self) -> None:
+        def failing_provider() -> list[Agent]:
+            raise OpenCodeClientError("OpenCode server is down")
+
+        self.server = create_server("127.0.0.1", 0, state_provider=failing_provider)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.base_url = f"http://127.0.0.1:{self.server.server_address[1]}"
+
+    def tearDown(self) -> None:
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=2)
+
+    def test_api_state_returns_503_json_when_provider_unavailable(self) -> None:
+        with self.assertLogs("agent_animation.server", level="WARNING"):
+            with self.assertRaises(HTTPError) as context:
+                urlopen(f"{self.base_url}/api/state")
+
+        self.assertEqual(context.exception.code, 503)
+        self.assertEqual(
+            context.exception.headers["Content-Type"],
+            "application/json; charset=utf-8",
+        )
+        self.assertEqual(
+            json.loads(context.exception.read().decode("utf-8")),
+            {"error": "OpenCode server is unavailable"},
+        )
+
+    def test_static_page_still_works_when_provider_unavailable(self) -> None:
+        with urlopen(f"{self.base_url}/") as response:
+            self.assertEqual(response.status, 200)
 
 
 class ServeTests(unittest.TestCase):

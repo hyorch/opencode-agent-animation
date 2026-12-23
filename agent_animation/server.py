@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Callable
 from urllib.parse import urlsplit
 
+from .client import OpenCodeClientError
 from .demo import current_demo_agents
 from .model import Agent, build_state_payload
 
@@ -38,7 +39,19 @@ class AgentRequestHandler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = urlsplit(self.path).path
         if path == "/api/state":
-            payload = build_state_payload(self.state_provider())
+            try:
+                agents = self.state_provider()
+            except OpenCodeClientError as exc:
+                logger.warning("Failed to read agents: %s", exc)
+                payload = {"error": "OpenCode server is unavailable"}
+                self._send_body(
+                    503,
+                    json.dumps(payload).encode("utf-8"),
+                    "application/json; charset=utf-8",
+                )
+                return
+
+            payload = build_state_payload(agents)
             self._send_body(
                 200,
                 json.dumps(payload).encode("utf-8"),

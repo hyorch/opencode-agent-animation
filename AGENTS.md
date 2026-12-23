@@ -10,7 +10,7 @@
 - Show both working and idle agents/subagents.
 - Serve the app from a web server started by the Python process itself.
 - Idle agents/subagents are drawn in the rest room; working ones in the work room.
-- The main agent is drawn in the management room (also in the rest room when idle).
+- The main agent is drawn in the management room while is working and in the rest room when idle.
 - Provide one command to start the server and one to stop it; document both and how to run the app in `README.md`.
 
 ## Rules

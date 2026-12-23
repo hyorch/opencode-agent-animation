@@ -172,6 +172,18 @@ h1 {
   font-weight: 700;
 }
 
+.agent-subagent-badge {
+  position: absolute;
+  top: -0.55rem;
+  right: -0.4rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 999px;
+  background: #334155;
+  color: #e2e8f0;
+  font-size: 0.65rem;
+  font-weight: 600;
+}
+
 .agent-card.is-working {
   border-color: rgba(34, 197, 94, 0.6);
 }

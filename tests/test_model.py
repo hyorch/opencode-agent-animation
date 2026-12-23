@@ -21,14 +21,14 @@ class RoomAssignmentTests(unittest.TestCase):
         )
         self.assertEqual(room_names_for(agent), (MANAGEMENT_ROOM,))
 
-    def test_idle_main_agent_is_in_management_and_rest_rooms(self) -> None:
+    def test_idle_main_agent_is_in_rest_room(self) -> None:
         agent = Agent(
             id="main",
             name="Manager",
             status=AgentStatus.IDLE,
             is_main=True,
         )
-        self.assertEqual(room_names_for(agent), (MANAGEMENT_ROOM, REST_ROOM))
+        self.assertEqual(room_names_for(agent), (REST_ROOM,))
 
     def test_working_subagent_is_in_work_room(self) -> None:
         agent = Agent(id="builder", name="Builder", status=AgentStatus.WORKING)
@@ -54,7 +54,7 @@ class SerializationTests(unittest.TestCase):
                 "name": "Manager",
                 "status": "idle",
                 "is_main": True,
-                "rooms": ["management", "rest"],
+                "rooms": ["rest"],
             },
         )
 
