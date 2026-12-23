@@ -19,8 +19,25 @@
 - Add tests for every function.
 - Do not commit or push; a human commits after reviewing the result.
 
-## Repo status
+## Commands
 
-- Scaffold only: `README.md` (title placeholder), `LICENSE` (MIT), `.gitignore` (standard Python template), and this file. No Python code, package manifest, tests, or tooling exist yet.
-- `.gitignore` being Python-oriented does not mean Python tooling is configured.
+- Start background server: `python -m agent_animation start`
+- Stop background server: `python -m agent_animation stop`
+- Run foreground server: `python -m agent_animation serve` (`--demo` for simulated data)
+- Run tests: `python -m unittest discover -s tests -v`
+
+## Structure
+
+- `agent_animation/client.py`: OpenCode v2 client (`/api/session/active`, `/api/session`), service discovery from `~/.local/state/opencode/service.json`, Basic auth, one-hour recent-activity filter.
+- `agent_animation/model.py`: `Agent` model and room assignment rules.
+- `agent_animation/server.py`: stdlib `ThreadingHTTPServer`, JSON `/api/state`, static UI.
+- `agent_animation/process.py`: background `start`/`stop`, PID/log files in temp directory, port checks.
+- `agent_animation/__main__.py`: CLI for `serve`, `start`, and `stop`.
+- `agent_animation/static/`: English HTML/CSS/JS UI polling `/api/state`.
+- `tests/`: `unittest` suite for all modules.
+
+## Notes
+
+- Standard library only, Python 3.11+; no package manifest or third-party dependencies.
+- Non-running sessions disappear from `/api/state` once `time.updated` is older than one hour.
 - Keep new files at the repository root unless a project structure is introduced.
